@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense AI Water Quality Monitor - Replica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Global Styles and Reset */
+        :root {
+            --primary-green: #28a745;
+            --secondary-green: #24a87c;
+            --bg-light: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-dark: #333;
+            --text-light: #6c757d;
+            --border-color: #e9ecef;
+            --medium-risk: #ffc107;
+            --low-risk: #28a745;
+            --optimal-blue: #007bff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding-top: 60px; /* Space for the fixed header */
+        }
+
+        /* --- Header / Navbar --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .logo h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--secondary-green);
+        }
+
+        .status {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        .status span {
+            margin-right: 15px;
+        }
+        .status .connected::before, .status .station::before {
+            content: "•";
+            margin-right: 5px;
+            font-size: 20px;
+        }
+        .status .connected::before { color: var(--primary-green); }
+        .status .station::before { color: var(--text-light); }
+
+
+        /* --- Main Dashboard Layout (Grid) --- */
+        .dashboard-container {
+            padding: 30px;
+            display: grid;
+            gap: 20px;
+            /* Define the main grid areas based on the screenshot */
+            grid-template-columns: 2fr 1fr; /* Two main columns: Chart area and Sidebar */
+            grid-template-rows: auto auto auto 1fr;
+            grid-template-areas:
+                "header-box header-box"
+                "metrics-row metrics-row"
+                "historical-chart risk-prediction"
+                "alerts system-architecture";
+        }
+
+        /* --- General Card Styling --- */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- Water Quality Banner (Top Header Box) --- */
+        .header-box {
+            grid-area: header-box;
+            background-color: var(--primary-green);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 8px;
+        }
+        .header-box h1 { font-size: 24px; font-weight: 600; margin-bottom: 5px; }
+        .header-box p { font-size: 16px; font-weight: 300; }
+        .header-box .icon { font-size: 40px; margin-bottom: 10px; }
+
+        /* --- Metric Cards Row --- */
+        .metrics-row {
+            grid-area: metrics-row;
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+        }
+        .metric-card {
+            flex: 1;
+            min-width: 180px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .metric-card h3 {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .metric-card h3 svg { margin-right: 5px; color: var(--optimal-blue); }
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+        .metric-optimal {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        /* --- Historical Chart Section --- */
+        .historical-chart {
+            grid-area: historical-chart;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        .chart-header h3 { font-size: 18px; font-weight: 600; }
+        .toggle-buttons button {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 5px 10px;
+            margin-left: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+        .toggle-buttons button.active {
+            background-color: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+        /* Placeholder for the chart area */
+        .chart-area {
+            height: 300px;
+            background-color: var(--bg-light);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+
+        /* --- Disease Risk Prediction --- */
+        .risk-prediction {
+            grid-area: risk-prediction;
+            height: fit-content;
+        }
+        .risk-prediction h3 { margin-bottom: 15px; font-size: 18px; }
+
+        .disease-item {
+            margin-bottom: 15px;
+        }
+        .disease-item p {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .risk-tag {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: white;
+            text-transform: uppercase;
+        }
+        .risk-low { background-color: var(--low-risk); }
+        .risk-medium { background-color: var(--medium-risk); }
+
+        .progress-bar-container {
+            background-color: var(--bg-light);
+            border-radius: 5px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            border-radius: 5px;
+        }
+        .progress-cholera { width: 5%; background-color: var(--low-risk); }
+        .progress-typhoid { width: 2%; background-color: var(--low-risk); }
+        .progress-diarrhea { width: 5%; background-color: var(--low-risk); }
+
+
+        /* --- Recent Alerts (Left Bottom) --- */
+        .alerts {
+            grid-area: alerts;
+        }
+        .alerts h3 { margin-bottom: 15px; font-size: 18px; }
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            background-color: var(--bg-light);
+            border-left: 5px solid;
+            gap: 10px;
+        }
+        .alert-item.warning { border-color: var(--medium-risk); }
+        .alert-item.success { border-color: var(--primary-green); }
+        .alert-item.info { border-color: var(--optimal-blue); }
+
+        .alert-icon { font-size: 20px; }
+        .alert-content p { font-size: 14px; margin: 0; }
+        .alert-content small { font-size: 11px; color: var(--text-light); display: block; }
+
+
+        /* --- System Architecture (Right Bottom) --- */
+        .system-architecture {
+            grid-area: system-architecture;
+        }
+        .architecture-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+        .architecture-item:last-child {
+            border-bottom: none;
+        }
+        .architecture-item span {
+            font-size: 14px;
+        }
+        .architecture-item .component { font-weight: 600; }
+        .architecture-item .details { color: var(--text-light); }
+
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header-box"
+                    "metrics-row"
+                    "historical-chart"
+                    "risk-prediction"
+                    "alerts"
+                    "system-architecture";
+            }
+            .metrics-row {
+                flex-wrap: wrap;
+            }
+            .metric-card {
+                flex-basis: calc(50% - 10px); /* 2 cards per row on smaller screens */
+            }
+        }
+        @media (max-width: 576px) {
+             .metric-card {
+                flex-basis: 100%; /* 1 card per row on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <h2>AquaSense AI</h2>
+            <small class="text-light">Water Quality Monitor</small>
+        </div>
+        <div class="status">
+            <span class="connected">Connected</span>
+            <span class="station">Station #1</span>
+            <small>Last updated: 05:06 PM UTC</small>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+
+        <div class="header-box">
+            <div class="icon">✅</div>
+            <h1>Water Quality: Safe</h1>
+            <p>All parameters within optimal range. Water is safe for consumption.</p>
+        </div>
+
+        <div class="metrics-row">
+            <div class="card metric-card">
+                <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7.5 1.785a.5.5 0 0 0-1 0A2.5 2.5 0 0 1 4 4.5V9a3.5 3.5 0 1 0 7 0V4.5A2.5 2.5 0 0 1 9.5 1.785a.5.5 0 0 0-1 0zM4.5 4.5A1.5 1.5 0 0 0 6 6v3a2.5 2.5 0 0 0 5 0V6a1.5 1.5 0 0 0-1.5-1.5z"/></svg> pH Level</h3>
+                <div class="metric-value">7.4</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 70%; background-color: var(--primary-green);"></div>
+                </div>
+                <div class="metric-optimal">Optimal: 6.5 - 8.5</div>
+            </div>
+
+            <div class="card metric-card">
+                <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11 2.5a.5.5 0 0 1 .5.5v7.5a.5.5 0 0 1-1 0V3a.5.5 0 0 1 .5-.5zM7.5 1a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0V1.5a.5.5 0 0 1 .5-.5zM4 6.5a.5.5 0 0 1 .5.5v5.5a.5.5 0 0 1-1 0V7a.5.5 0 0 1 .5-.5z"/></svg> Turbidity (NTU)</h3>
+                <div class="metric-value">2.5</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 25%; background-color: var(--primary-green);"></div>
+                </div>
+                <div class="metric-optimal">Optimal: 0 - 5 NTU</div>
+            </div>
+
+            <div class="card metric-card">
+                <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zM2 14h12V2H2z"/><path d="M4 4h8v2H4zM4 7h5v2H4zM4 10h8v2H4z"/></svg> TDS (mg/L)</h3>
+                <div class="metric-value">389.6</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 50%; background-color: var(--primary-green);"></div>
+                </div>
+                <div class="metric-optimal">Optimal: 150 - 500 ppm</div>
+            </div>
+
+            <div class="card metric-card">
+                <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 12a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2.5-2a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5zM12 2a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0V2.5a.5.5 0 0 1 .5-.5zM4 2a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0V2.5a.5.5 0 0 1 .5-.5z"/></svg> Temperature (°C)</h3>
+                <div class="metric-value">28.9°C</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 80%; background-color: var(--primary-green);"></div>
+                </div>
+                <div class="metric-optimal">Optimal: 5 - 32°C</div>
+            </div>
+        </div>
+
+        <div class="card historical-chart">
+            <div class="chart-header">
+                <h3>Historical Data <small class="text-light">Last 24 Hours</small></h3>
+                <div class="toggle-buttons">
+                    <button class="active">pH Level</button>
+                    <button>Turbidity</button>
+                    <button>TDS</button>
+                    <button>Temperature</button>
+                </div>
+            </div>
+            <div class="chart-area">
+                <p>Chart Rendering Area (Requires JavaScript Library)</p>
+            </div>
+        </div>
+
+        <div class="card risk-prediction">
+            <h3>🔴 Disease Risk Prediction <small class="text-light">AI-powered analysis</small></h3>
+
+            <div class="disease-item">
+                <p>Cholera <span class="risk-tag risk-low">Low Risk</span></p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar progress-cholera"></div>
+                </div>
+                <small class="text-light">5% probability</small>
+            </div>
+
+            <div class="disease-item">
+                <p>Typhoid <span class="risk-tag risk-low">Low Risk</span></p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar progress-typhoid"></div>
+                </div>
+                <small class="text-light">2% probability</small>
+            </div>
+
+            <div class="disease-item">
+                <p>Diarrhea <span class="risk-tag risk-low">Low Risk</span></p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar progress-diarrhea"></div>
+                </div>
+                <small class="text-light">5% probability</small>
+            </div>
+        </div>
+
+        <div class="card alerts">
+            <h3>🔔 Recent Alerts <small class="text-light">View all notifications</small></h3>
+            <div class="alert-item warning">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-content">
+                    <p>pH levels slightly elevated. Monitoring increased.</p>
+                    <small>1 minute ago</small>
+                </div>
+            </div>
+            <div class="alert-item success">
+                <div class="alert-icon">✅</div>
+                <div class="alert-content">
+                    <p>Sensor calibration completed successfully.</p>
+                    <small>15 minutes ago</small>
+                </div>
+            </div>
+             <div class="alert-item success">
+                <div class="alert-icon">📄</div>
+                <div class="alert-content">
+                    <p>Daily water quality report generated.</p>
+                    <small>1 hour ago</small>
+                </div>
+            </div>
+            <div class="alert-item info">
+                <div class="alert-icon">💡</div>
+                <div class="alert-content">
+                    <p>New firmware update available for ESP32.</p>
+                    <small>12 hours ago</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card system-architecture">
+            <h3>System Architecture</h3>
+            <div class="architecture-item">
+                <span class="component">IoT Sensors</span>
+                <span class="details">pH, Turbidity, TDS, Temp</span>
+            </div>
+            <div class="architecture-item">
+                <span class="component">Microcontroller</span>
+                <span class="details">ESP32, Nano</span>
+            </div>
+            <div class="architecture-item">
+                <span class="component">AI Engine</span>
+                <span class="details">Random Forest</span>
+            </div>
+            <div class="architecture-item">
+                <span class="component">Cloud Backend</span>
+                <span class="details">Node.js + Edge</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p style="text-align: center; font-size: 12px; color: var(--text-light); padding: 20px;">
+            AquaSense AI - Real-time Water Quality Monitoring System | IoT & Machine Learning
+        </p>
+    </footer>
+
+</body>
+</html>
